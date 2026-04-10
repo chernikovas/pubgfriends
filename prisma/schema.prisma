@@ -1,0 +1,62 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Post {
+  id         Int      @id @default(autoincrement())
+  nickname   String
+  region     String
+  mode       String
+  perspective String  @default("TPP")
+  playstyle  String
+  tags       Json
+  kd         Float
+  micRequired Boolean
+  note       String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  responses  Response[]
+}
+
+model PlayerStat {
+  id         Int      @id @default(autoincrement())
+  playerName String   @unique
+  kd         Float    @default(1.0)
+  winRate    Float    @default(10.0)
+  rank       String   @default("Unranked")
+  updatedAt  DateTime @updatedAt
+}
+
+model Response {
+  id           Int      @id @default(autoincrement())
+  postId       Int
+  responderName String
+  message      String?
+  status       String   @default("pending")
+  createdAt    DateTime @default(now())
+  chatMessages ChatMessage[]
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, responderName])
+}
+
+model ChatMessage {
+  id         Int      @id @default(autoincrement())
+  responseId Int
+  authorName String
+  text       String
+  createdAt  DateTime @default(now())
+
+  response Response @relation(fields: [responseId], references: [id], onDelete: Cascade)
+}

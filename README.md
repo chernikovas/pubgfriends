@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PUBGFriends (Next.js MVP)
 
-## Getting Started
+Сайт для подбора напарников в PUBG PC.
 
-First, run the development server:
+## Что готово
+- Главная страница с лентой заявок
+- Фильтры: регион, режим, микрофон, K/D
+- Форма создания новой заявки
+- Реальный API `GET/POST /api/lfg`
+- Prisma + SQLite база (`prisma/schema.prisma`, `prisma/dev.db`)
+- Черновики бэкенда в `docs/`:
+  - `docs/database.sql`
+  - `docs/api.md`
 
+## Запуск
 ```bash
+npm install
+npx prisma migrate dev
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Открыть: `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Discord авторизация
+В `.env` заполнить:
+- `NEXTAUTH_SECRET`
+- `NEXTAUTH_URL=http://localhost:3000`
+- `AUTH_DISCORD_ID`
+- `AUTH_DISCORD_SECRET`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+В Discord Developer Portal для OAuth2 добавить callback URL:
+- `http://localhost:3000/api/auth/callback/discord`
 
-## Learn More
+## PUBG API (живые игровые показатели)
+В `.env` заполнить:
+- `PUBG_API_KEY` (ключ из PUBG Developer Portal)
+- `PUBG_PLATFORM=steam`
+- `PUBG_PLAYER_NAME` (опционально; если пусто, берется Discord-имя)
 
-To learn more about Next.js, take a look at the following resources:
+## Полезные команды
+```bash
+npm run lint
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Следующие шаги
+1. Подключить PostgreSQL и Prisma.
+2. Перенести данные из моков в БД.
+3. Добавить авторизацию через Discord (NextAuth).
+4. Добавить отклики на заявку и личные сообщения.

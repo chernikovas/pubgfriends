@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #ece8df;
+  --foreground: #1f2937;
+  --accent: #f2b705;
+  --accent-ink: #1a1a1a;
 }
 
 @theme inline {
@@ -12,15 +14,269 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  line-height: 1.45;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(0, 0, 0, 0.05), transparent 38%),
+    radial-gradient(circle at 85% 80%, rgba(0, 0, 0, 0.06), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.03));
+}
+
+body[data-theme="light"] {
+  --background: #ece8df;
+  --foreground: #1f2937;
+}
+
+body[data-theme="night"] {
+  --background: #1e232d;
+  --foreground: #e8edf9;
+}
+
+.pubg-panel {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.12);
+  backdrop-filter: none;
+}
+
+body[data-theme="night"] .pubg-panel {
+  background: rgba(17, 24, 39, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.pubg-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+}
+
+.pubg-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 16px rgba(30, 41, 59, 0.12);
+}
+
+body[data-theme="night"] .pubg-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.pubg-input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body[data-theme="night"] .pubg-input {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0f172a;
+  color: #e5e7eb;
+}
+
+.pubg-accent {
+  background: linear-gradient(180deg, #ffd03b, #f2b705);
+  border: 1px solid #9f7a00;
+  color: var(--accent-ink);
+  font-weight: 700;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.pubg-accent:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.pubg-outline {
+  border: 1px solid rgba(148, 163, 184, 0.42);
+  background: rgba(255, 255, 255, 0.55);
+  color: rgba(30, 41, 59, 0.92);
+}
+
+body[data-theme="night"] .pubg-outline {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.45);
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.pubg-meta-badge {
+  border-radius: 999px;
+  padding: 0.22rem 0.58rem;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.pubg-divider {
+  height: 1px;
+  width: 100%;
+  margin: 0.65rem 0 0.7rem;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.1),
+    rgba(148, 163, 184, 0.55),
+    rgba(148, 163, 184, 0.1)
+  );
+}
+
+body[data-theme="night"] .pubg-divider {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.08),
+    rgba(148, 163, 184, 0.35),
+    rgba(148, 163, 184, 0.08)
+  );
+}
+
+.pubg-skeleton {
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.18) 20%,
+    rgba(148, 163, 184, 0.34) 50%,
+    rgba(148, 163, 184, 0.18) 80%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+body[data-theme="night"] .pubg-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(71, 85, 105, 0.3) 20%,
+    rgba(100, 116, 139, 0.48) 50%,
+    rgba(71, 85, 105, 0.3) 80%
+  );
+  background-size: 220% 100%;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 220% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+.pubg-input:focus-visible,
+.pubg-accent:focus-visible,
+button:focus-visible {
+  outline: none;
+  border-color: #d4a200;
+  box-shadow: 0 0 0 3px rgba(242, 183, 5, 0.25);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pubg-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.pubg-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: none;
+}
+
+body[data-theme="night"] .pubg-header-tools {
+  border-color: rgba(148, 163, 184, 0.1);
+  background: rgba(15, 23, 42, 0.18);
+}
+
+.pubg-header-btn {
+  height: 42px;
+  min-width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.66);
+}
+
+body[data-theme="night"] .pubg-header-btn {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.42);
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.pubg-profile-trigger {
+  height: 42px;
+  min-width: 170px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0 0.55rem 0 0.4rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.66);
+  list-style: none;
+  outline: none;
+  box-shadow: none;
+}
+
+body[data-theme="night"] .pubg-profile-trigger {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.42);
+}
+
+.pubg-profile-trigger:focus-visible,
+.pubg-header-btn:focus-visible {
+  outline: none;
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.08);
+}
+
+.pubg-dropdown {
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: #f8fafc;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
+  text-shadow: none;
+}
+
+body[data-theme="night"] .pubg-dropdown {
+  border-color: rgba(148, 163, 184, 0.14);
+  background: #111827;
+}
+
+.pubg-dropdown button {
+  color: rgba(51, 65, 85, 0.95);
+}
+
+.pubg-dropdown button:hover {
+  background: rgba(148, 163, 184, 0.12);
+}
+
+body[data-theme="night"] .pubg-dropdown button {
+  color: rgba(226, 232, 240, 0.92);
+}
+
+body[data-theme="night"] .pubg-dropdown button:hover {
+  background: rgba(51, 65, 85, 0.28);
+}
+
+body[data-theme="night"] .pubg-nickname,
+body[data-theme="night"] .pubg-note {
+  color: #f3f4f6;
 }
