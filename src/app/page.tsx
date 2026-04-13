@@ -443,6 +443,13 @@ export default function Home() {
   const outgoingByPostId = useMemo(() => {
     return new Map(outgoingResponses.map((r) => [r.postId, r]));
   }, [outgoingResponses]);
+  const activePostsCount = useMemo(
+    () => posts.filter((post) => post.isActive).length,
+    [posts],
+  );
+  const regionsCount = useMemo(() => new Set(posts.map((post) => post.region)).size, [posts]);
+  const duoCount = useMemo(() => posts.filter((post) => post.mode === "DUO").length, [posts]);
+  const squadCount = useMemo(() => posts.filter((post) => post.mode === "SQUAD").length, [posts]);
 
   const openChat = async (responseId: number) => {
     try {
@@ -550,12 +557,13 @@ export default function Home() {
   return (
     <div className="mx-auto w-[min(1100px,92vw)] py-8">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold uppercase tracking-[0.08em] sm:text-3xl">
-            PUBGFRIENDS
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-100">
+            PUBGFriends
           </h1>
-          <p className="mt-1 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-            Поиск команды для PUBG PC
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300 sm:text-base">
+            Поиск команды для PUBG PC: фильтруй активные заявки, публикуй свой лобби-пост и
+            переходи в чат с откликнувшимися игроками.
           </p>
         </div>
         <div className="pubg-header-tools ml-auto self-start">
@@ -645,11 +653,52 @@ export default function Home() {
       </header>
 
       <main className="grid gap-4">
+        <section className="pubg-hero rounded-xl p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="text-xl font-semibold sm:text-2xl">Быстрый матчмейкинг для PUBG</h2>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                Фильтруй заявки, публикуй свою и переходи в чат с откликнувшимися. Интерфейс
+                оптимизирован для быстрого отбора тиммейтов по стилю, режиму и K/D.
+              </p>
+            </div>
+            <span className="pubg-outline rounded-full px-3 py-1 text-xs text-slate-700 dark:text-slate-200">
+              Сейчас в выдаче: {filtered.length}
+            </span>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <article className="pubg-kpi rounded-lg p-3">
+              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Активные заявки
+              </p>
+              <p className="mt-1 text-2xl font-semibold">{activePostsCount}</p>
+            </article>
+            <article className="pubg-kpi rounded-lg p-3">
+              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Покрытие регионов
+              </p>
+              <p className="mt-1 text-2xl font-semibold">{regionsCount}</p>
+            </article>
+            <article className="pubg-kpi rounded-lg p-3">
+              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                DUO
+              </p>
+              <p className="mt-1 text-2xl font-semibold">{duoCount}</p>
+            </article>
+            <article className="pubg-kpi rounded-lg p-3">
+              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                SQUAD
+              </p>
+              <p className="mt-1 text-2xl font-semibold">{squadCount}</p>
+            </article>
+          </div>
+        </section>
+
         <section className="pubg-panel rounded-xl p-5">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="text-xl font-semibold">Фильтры поиска</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300">
+              <h2 className="pubg-section-title">Фильтры поиска</h2>
+              <p className="pubg-section-subtitle">
                 Выбери параметры, чтобы быстро найти подходящую команду.
               </p>
             </div>
@@ -768,18 +817,16 @@ export default function Home() {
         {status === "authenticated" ? (
           <section className="pubg-panel rounded-xl p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-semibold">Отклики</h2>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <h2 className="pubg-section-title">Отклики</h2>
+              <span className="pubg-card-caption">
                 Входящие: {incomingResponses.length} • Исходящие: {outgoingResponses.length}
               </span>
             </div>
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  Входящие на мои заявки
-                </h3>
+                <h3 className="pubg-subsection-title">Входящие на мои заявки</h3>
                 {incomingResponses.length === 0 ? (
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Пока пусто.</p>
+                  <p className="pubg-card-caption">Пока пусто.</p>
                 ) : (
                   incomingResponses.slice(0, 4).map((r) => (
                     <article key={r.id} className="rounded-md border border-slate-300/40 p-3">
@@ -793,9 +840,7 @@ export default function Home() {
                         ) : null}
                       </p>
                       <div className="mt-2 flex items-center gap-2">
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                          Статус: {r.status}
-                        </span>
+                        <span className="pubg-card-caption">Статус: {r.status}</span>
                         <button
                           className="pubg-input inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs"
                           type="button"
@@ -823,11 +868,9 @@ export default function Home() {
                 )}
               </div>
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  Мои исходящие отклики
-                </h3>
+                <h3 className="pubg-subsection-title">Мои исходящие отклики</h3>
                 {outgoingResponses.length === 0 ? (
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Пока пусто.</p>
+                  <p className="pubg-card-caption">Пока пусто.</p>
                 ) : (
                   outgoingResponses.slice(0, 4).map((r) => (
                     <article key={r.id} className="rounded-md border border-slate-300/40 p-3">
@@ -839,9 +882,7 @@ export default function Home() {
                           </span>
                         ) : null}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Статус: {r.status}
-                      </p>
+                      <p className="pubg-card-caption mt-1">Статус: {r.status}</p>
                       <button
                         className="pubg-input mt-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs"
                         type="button"
@@ -868,7 +909,7 @@ export default function Home() {
                 </div>
                 <div className="max-h-44 space-y-2 overflow-auto rounded-md border border-slate-300/30 p-2">
                   {chatMessages.length === 0 ? (
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Сообщений пока нет.</p>
+                    <p className="pubg-card-caption">Сообщений пока нет.</p>
                   ) : (
                     chatMessages.map((m) => (
                       <div key={m.id} className="rounded-md bg-slate-100/70 px-2 py-1 text-sm dark:bg-slate-800/60">
@@ -900,8 +941,8 @@ export default function Home() {
 
         <section className="pubg-panel rounded-xl p-5">
           <div className="mb-3">
-            <h2 className="text-xl font-semibold">Создать заявку на поиск команды</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <h2 className="pubg-section-title">Создать заявку на поиск команды</h2>
+            <p className="pubg-section-subtitle">
               Заполни поля и оставь короткий комментарий, чтобы быстрее найти своих.
             </p>
           </div>
@@ -1019,12 +1060,12 @@ export default function Home() {
 
         <section className="pubg-panel rounded-xl p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-semibold">Активные заявки</h2>
+            <h2 className="pubg-section-title">Активные заявки</h2>
             <span className="pubg-outline rounded-full px-3 py-1 text-xs text-slate-700 dark:text-slate-200">
               Найдено: {filtered.length}
             </span>
           </div>
-          <div className="grid gap-3">
+          <div className="grid gap-3 lg:grid-cols-2">
             {errorMessage ? (
               <p className="rounded-md border border-red-300/70 bg-red-100/70 px-3 py-2 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                 {errorMessage}
@@ -1051,9 +1092,12 @@ export default function Home() {
                 </article>
               ))
             ) : filtered.length === 0 ? (
-              <p className="rounded-md border border-slate-300/70 bg-slate-100/70 px-3 py-2 text-slate-600 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-300">
-                Нет заявок по этим фильтрам.
-              </p>
+              <article className="rounded-md border border-slate-300/70 bg-slate-100/70 px-4 py-4 text-slate-600 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-300 lg:col-span-2">
+                <p className="font-medium">Нет заявок по этим фильтрам.</p>
+                <p className="mt-1 text-sm">
+                  Попробуй снизить минимальный K/D, расширить регион или сбросить фильтры.
+                </p>
+              </article>
             ) : (
               filtered.map((post) => (
                 <article key={post.id} className="pubg-card rounded-lg p-4">
@@ -1114,7 +1158,7 @@ export default function Home() {
                     {post.note || "Без комментария"}
                   </p>
                   <div className="mt-auto pt-3 flex items-center justify-between gap-3">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="pubg-card-caption">
                       {post.isActive ? "Подходит по фильтрам" : "Заявка закрыта"}
                     </span>
                     <div className="flex items-center gap-2">

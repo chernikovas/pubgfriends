@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { Prisma } from "@/generated/prisma/client";
 
 type PlayerTag = "подпивасник" | "среднячек" | "про";
 
@@ -48,6 +49,23 @@ async function bootstrapPosts() {
   for (const post of seedPosts) {
     await prisma.post.create({ data: post });
   }
+}
+
+function mapCreatePostError(error: unknown): string {
+  if (error instanceof Prisma.PrismaClientInitializationError) {
+    return "База данных недоступна. Проверь DATABASE_URL и доступ к PostgreSQL.";
+  }
+
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === "P2021") {
+      return "Таблица заявок не найдена. Примени миграции Prisma и повтори попытку.";
+    }
+    if (error.code === "P2002") {
+      return "Конфликт уникальности данных. Обнови страницу и попробуй снова.";
+    }
+  }
+
+  return "Не удалось создать заявку. Попробуй позже.";
 }
 
 export async function GET() {
@@ -108,11 +126,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ item: created }, { status: 201 });
   } catch (error) {
-    const details =
-      error instanceof Error ? error.message : "Unknown error while creating post.";
-    return NextResponse.json(
-      { error: `Не удалось создать заявку. ${details}` },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: mapCreatePostError(error) }, { status: 500 });
   }
 }

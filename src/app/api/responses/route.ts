@@ -5,6 +5,21 @@ import { prisma } from "@/lib/prisma";
 import { resolveSessionUserName } from "@/lib/current-user";
 import { Prisma } from "@/generated/prisma/client";
 
+function mapResponseCreateError(error: unknown): string {
+  if (error instanceof Prisma.PrismaClientInitializationError) {
+    return "База данных недоступна. Проверь DATABASE_URL и доступ к PostgreSQL.";
+  }
+
+  if (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2021"
+  ) {
+    return "Таблица откликов не найдена. Примени миграции Prisma и повтори попытку.";
+  }
+
+  return "Не удалось отправить отклик. Попробуй позже.";
+}
+
 export async function GET(request: Request) {
   const session = await getServerSession(authOptions);
   const currentName = resolveSessionUserName(session?.user);
@@ -81,11 +96,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const details =
-      error instanceof Error ? error.message : "Unknown error while creating response.";
-    return NextResponse.json(
-      { error: `Не удалось отправить отклик. ${details}` },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: mapResponseCreateError(error) }, { status: 500 });
   }
 }
